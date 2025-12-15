@@ -6,7 +6,10 @@ const fs = require('fs');
 require('dotenv').config();
 
 // Create uploads directories if they don't exist
-const uploadsDir = path.join(__dirname, 'uploads');
+// For Render.com, persistent disk is mounted at /uploads (as configured in render.yaml)
+// For local development, use ./uploads
+// Check if RENDER_EXTERNAL_URL exists (Render sets this automatically)
+const uploadsDir = process.env.RENDER_EXTERNAL_URL ? '/uploads' : path.join(__dirname, 'uploads');
 const audioDir = path.join(uploadsDir, 'audio');
 const filesDir = path.join(uploadsDir, 'files');
 
@@ -81,10 +84,10 @@ app.use((req, res, next) => {
 // Serve static files
 app.use(express.static(path.join(__dirname)));
 
-// Serve uploaded audio files
-app.use('/uploads/audio', express.static(path.join(__dirname, 'uploads', 'audio')));
+// Serve uploaded audio files (use uploadsDir variable for Render persistent disk)
+app.use('/uploads/audio', express.static(path.join(uploadsDir, 'audio')));
 // Serve uploaded files (mp4, png, jpg, pdf, etc.)
-app.use('/uploads/files', express.static(path.join(__dirname, 'uploads', 'files')));
+app.use('/uploads/files', express.static(path.join(uploadsDir, 'files')));
 
 // MongoDB Connection Configuration
 const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/idfess';
@@ -309,6 +312,8 @@ async function initializeAdmin() {
 
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Server running on port ${PORT}`);
-    console.log(`🌐 Access your app at: ${process.env.RAILWAY_PUBLIC_DOMAIN || `http://localhost:${PORT}`}`);
+    const publicUrl = process.env.RENDER_EXTERNAL_URL || process.env.RAILWAY_PUBLIC_DOMAIN || `http://localhost:${PORT}`;
+    console.log(`🌐 Access your app at: ${publicUrl}`);
+    console.log(`📁 Uploads directory: ${uploadsDir}`);
 });
 

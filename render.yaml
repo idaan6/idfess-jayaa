@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: idfess
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+    disk:
+      name: idfess-storage
+      mountPath: /uploads
+      sizeGB: 1
+

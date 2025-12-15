@@ -10,13 +10,16 @@ const fs = require('fs');
 const multer = require('multer');
 
 // Multer setup for file uploads
+// For Render.com, use /uploads/files (persistent disk mount)
+// For local development, use ./uploads/files
+// Check if RENDER_EXTERNAL_URL exists (Render sets this automatically)
+const filesUploadPath = process.env.RENDER_EXTERNAL_URL ? '/uploads/files' : path.join(__dirname, '..', 'uploads', 'files');
 const fileStorage = multer.diskStorage({
     destination: (req, file, cb) => {
-        const uploadPath = path.join(__dirname, '..', 'uploads', 'files');
-        if (!fs.existsSync(uploadPath)) {
-            fs.mkdirSync(uploadPath, { recursive: true });
+        if (!fs.existsSync(filesUploadPath)) {
+            fs.mkdirSync(filesUploadPath, { recursive: true });
         }
-        cb(null, uploadPath);
+        cb(null, filesUploadPath);
     },
     filename: (req, file, cb) => {
         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
@@ -519,7 +522,10 @@ async function saveAudioFile(base64Audio, userId) {
         const filename = `audio_${userId}_${timestamp}_${randomStr}.${audioType}`;
         
         // Ensure uploads/audio directory exists
-        const audioDir = path.join(__dirname, '..', 'uploads', 'audio');
+        // For Render.com, use /uploads/audio (persistent disk mount)
+        // For local development, use ./uploads/audio
+        // Check if RENDER_EXTERNAL_URL exists (Render sets this automatically)
+        const audioDir = process.env.RENDER_EXTERNAL_URL ? '/uploads/audio' : path.join(__dirname, '..', 'uploads', 'audio');
         if (!fs.existsSync(audioDir)) {
             fs.mkdirSync(audioDir, { recursive: true });
         }
