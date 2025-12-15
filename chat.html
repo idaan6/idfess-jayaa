@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Admin - idFess</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .chat-container {
+            max-width: 900px;
+            margin: 80px auto 20px;
+            padding: 20px;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .chat-header i {
+            font-size: 24px;
+        }
+        
+        .chat-messages {
+            background: var(--card-bg);
+            height: 500px;
+            overflow-y: auto;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-top: none;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 70%;
+            animation: fadeIn 0.3s;
+        }
+        
+        .message.user {
+            align-self: flex-end;
+        }
+        
+        .message.admin {
+            align-self: flex-start;
+        }
+        
+        .message-bubble {
+            padding: 12px 16px;
+            border-radius: 15px;
+            word-wrap: break-word;
+        }
+        
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.admin .message-bubble {
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message-info {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            padding: 0 5px;
+        }
+        
+        .message.user .message-info {
+            text-align: right;
+        }
+        
+        .chat-input-container {
+            background: var(--card-bg);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-top: none;
+            border-radius: 0 0 15px 15px;
+        }
+        
+        .chat-input-form {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            font-size: 14px;
+            resize: none;
+            max-height: 100px;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .chat-send-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .chat-send-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .chat-send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .empty-chat {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 40px;
+        }
+        
+        .empty-chat i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .status-banner {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-top: none;
+            padding: 15px 20px;
+            animation: slideDown 0.3s ease-out;
+        }
+        
+        .status-banner.pending {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 152, 0, 0.1));
+            border-left: 4px solid #ffc107;
+        }
+        
+        .status-banner.active {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(56, 142, 60, 0.1));
+            border-left: 4px solid #4caf50;
+        }
+        
+        .status-banner-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-primary);
+        }
+        
+        .status-banner-icon {
+            font-size: 20px;
+        }
+        
+        .status-banner.pending .status-banner-icon {
+            color: #ffc107;
+        }
+        
+        .status-banner.active .status-banner-icon {
+            color: #4caf50;
+        }
+        
+        .status-banner-text {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .chat-container {
+                margin: 60px 10px 20px;
+                padding: 10px;
+            }
+            
+            .chat-messages {
+                height: 400px;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-comments"></i> Chat Admin
+            </div>
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+                <a href="profile.html" class="nav-link"><i class="fas fa-user"></i> Profile</a>
+                <button onclick="handleLogout()" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <i class="fas fa-headset"></i>
+            <div>
+                <h2 style="margin: 0; font-size: 20px;">Chat dengan Admin</h2>
+                <p style="margin: 5px 0 0; opacity: 0.9; font-size: 14px;">Kirim pesan dan admin akan membalas melalui Telegram</p>
+            </div>
+        </div>
+        
+        <!-- Status Notification Banner -->
+        <div id="statusBanner" class="status-banner" style="display: none;">
+            <div class="status-banner-content">
+                <i class="status-banner-icon"></i>
+                <span class="status-banner-text"></span>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="empty-chat">
+                <i class="fas fa-comments"></i>
+                <p>Belum ada pesan. Mulai percakapan dengan admin!</p>
+            </div>
+        </div>
+        
+        <div class="chat-input-container">
+            <form id="chatForm" class="chat-input-form" onsubmit="sendMessage(event)">
+                <textarea 
+                    id="chatInput" 
+                    class="chat-input" 
+                    placeholder="Ketik pesan Anda di sini..." 
+                    rows="1"
+                    required
+                ></textarea>
+                <button type="submit" class="chat-send-btn" id="sendBtn">
+                    <i class="fas fa-paper-plane"></i> Kirim
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/chat.js"></script>
+</body>
+</html>
+

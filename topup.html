@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topup Koin - idFess</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-comments"></i> idFess
+            </div>
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+                <a href="create-post.html" class="nav-link"><i class="fas fa-pencil-alt"></i> Buat idFess</a>
+                <a href="announcements.html" class="nav-link"><i class="fas fa-bullhorn"></i> Pengumuman</a>
+                <a href="inbox.html" class="nav-link"><i class="fas fa-inbox"></i> Inbox <span id="unreadBadge" class="unread-badge" style="display: none;">0</span></a>
+                <a href="topup.html" class="nav-link active"><i class="fas fa-coins"></i> Topup Koin</a>
+                <a href="profile.html" class="nav-link"><i class="fas fa-user"></i> Profile</a>
+                <div class="nav-user">
+                    <span class="coin-badge"><i class="fas fa-coins"></i> <span id="userCoins">0</span> Koin</span>
+                    <span class="username" id="navUsername"></span>
+                    <button onclick="handleLogout()" class="btn-logout"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="topup-container">
+            <div class="topup-header">
+                <h2><i class="fas fa-coins"></i> Topup Koin idFess</h2>
+                <p>Atur jumlah koin yang ingin dibeli (1 koin = Rp 1 / 1 perak)</p>
+                <div class="topup-notice" style="background: rgba(255, 193, 7, 0.1); border-left: 4px solid #ffc107; padding: 15px; border-radius: 8px; margin-top: 15px; color: var(--text-primary);">
+                    <i class="fas fa-info-circle" style="color: #ffc107; margin-right: 8px;"></i>
+                    <strong>Catatan:</strong> Topup di jam 10 malam akan bisa kembali topup jam 10 pagi. Koin hanya akan ditambahkan setelah admin mengonfirmasi pembayaran.
+                </div>
+            </div>
+
+            <!-- Custom Amount Input -->
+            <div class="custom-topup-section">
+                <div class="custom-topup-card">
+                    <h3><i class="fas fa-edit"></i> Topup Custom</h3>
+                    <div class="custom-amount-input">
+                        <label for="customCoins">
+                            <i class="fas fa-coins"></i> Jumlah Koin
+                        </label>
+                        <div class="input-with-buttons">
+                            <input 
+                                type="number" 
+                                id="customCoins" 
+                                min="1" 
+                                step="1" 
+                                placeholder="Masukkan jumlah koin"
+                                oninput="calculateCustomPrice()"
+                            >
+                            <div class="quick-amount-buttons">
+                                <button type="button" class="quick-btn" onclick="setQuickAmount(100)">100</button>
+                                <button type="button" class="quick-btn" onclick="setQuickAmount(250)">250</button>
+                                <button type="button" class="quick-btn" onclick="setQuickAmount(500)">500</button>
+                                <button type="button" class="quick-btn" onclick="setQuickAmount(1000)">1000</button>
+                            </div>
+                        </div>
+                        <div class="price-preview" id="pricePreview" style="display: none;">
+                            <div class="price-item">
+                                <span>Harga:</span>
+                                <span id="calculatedPrice" class="price-amount">Rp 0</span>
+                            </div>
+                            <div class="price-note">
+                                <i class="fas fa-info-circle"></i> 1 koin = Rp 1 (1 perak)
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-large" id="customTopupBtn" onclick="processCustomTopup()" disabled>
+                        <i class="fas fa-shopping-cart"></i> Lanjutkan Pembayaran
+                    </button>
+                </div>
+            </div>
+
+            <div class="topup-packages" style="margin-top: 30px;">
+                <h3 style="text-align: center; margin-bottom: 20px; color: var(--text-secondary);">
+                    <i class="fas fa-fire"></i> Paket Cepat (Opsional)
+                </h3>
+                <div class="package-card" onclick="selectPackage(5000, 5000)">
+                    <div class="package-icon"><i class="fas fa-coins"></i></div>
+                    <div class="package-amount">5.000 Koin</div>
+                    <div class="package-price">Rp 5.000</div>
+                    <div class="package-bonus">Bonus: 0 Koin</div>
+                </div>
+                <div class="package-card recommended" onclick="selectPackage(10000, 10000)">
+                    <div class="package-badge">POPULER</div>
+                    <div class="package-icon"><i class="fas fa-coins"></i></div>
+                    <div class="package-amount">10.000 Koin</div>
+                    <div class="package-price">Rp 10.000</div>
+                    <div class="package-bonus">Bonus: 0 Koin</div>
+                </div>
+                <div class="package-card" onclick="selectPackage(20000, 20000)">
+                    <div class="package-icon"><i class="fas fa-coins"></i></div>
+                    <div class="package-amount">20.000 Koin</div>
+                    <div class="package-price">Rp 20.000</div>
+                    <div class="package-bonus">Bonus: 0 Koin</div>
+                </div>
+                <div class="package-card" onclick="selectPackage(25000, 25000)">
+                    <div class="package-icon"><i class="fas fa-coins"></i></div>
+                    <div class="package-amount">25.000 Koin</div>
+                    <div class="package-price">Rp 25.000</div>
+                    <div class="package-bonus">Bonus: 0 Koin</div>
+                </div>
+            </div>
+
+            <div class="payment-section" id="paymentSection" style="display: none;">
+                <h3>Metode Pembayaran</h3>
+                <div class="payment-methods">
+                    <label class="payment-method">
+                        <input type="radio" name="payment" value="qris" checked>
+                        <i class="fas fa-qrcode"></i> QRIS
+                    </label>
+                    <label class="payment-method">
+                        <input type="radio" name="payment" value="dana">
+                        <i class="fas fa-wallet"></i> DANA
+                    </label>
+                </div>
+                <div class="payment-summary">
+                    <div class="summary-item">
+                        <span>Paket:</span>
+                        <span id="selectedPackage">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total Koin:</span>
+                        <span id="totalCoins">-</span>
+                    </div>
+                    <div class="summary-item total">
+                        <span>Total Bayar:</span>
+                        <span id="totalPrice">-</span>
+                    </div>
+                </div>
+                <button onclick="processPayment()" class="btn btn-primary btn-large">Buat Pesanan</button>
+            </div>
+
+            <!-- Payment Instructions Modal -->
+            <div id="paymentModal" class="modal" style="display: none;" onclick="if(event.target === this) closePaymentModal()">
+                <div class="modal-content payment-instruction-modal" onclick="event.stopPropagation()">
+                    <div class="modal-header">
+                        <h3><i class="fas fa-credit-card"></i> Instruksi Pembayaran</h3>
+                        <button type="button" class="modal-close" onclick="event.stopPropagation(); closePaymentModal();" style="cursor: pointer; z-index: 10001;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="paymentInstructions"></div>
+                        <div class="payment-note-section" style="margin-top: 20px;">
+                            <label><strong>Catatan Pembayaran (Opsional):</strong></label>
+                            <textarea id="paymentNote" placeholder="Contoh: Transfer dari DANA, waktu transfer, dll..." rows="3"></textarea>
+                        </div>
+                        <div class="payment-proof-section" style="margin-top: 15px;">
+                            <label><strong>Upload Bukti Pembayaran (Opsional):</strong></label>
+                            <input type="file" id="paymentProof" accept="image/*" onchange="handlePaymentProofUpload(this)">
+                            <div id="paymentProofPreview" style="margin-top: 10px;"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closePaymentModal()">Batal</button>
+                        <button type="button" class="btn btn-primary" id="confirmPaymentBtn" onclick="confirmPayment()">
+                            <i class="fas fa-check"></i> Saya Sudah Bayar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/topup.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/floating-chat.js"></script>
+    <script src="js/global-polling.js"></script>
+</body>
+</html>
+

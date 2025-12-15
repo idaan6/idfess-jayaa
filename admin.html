@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - idFess</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-shield-alt"></i> Admin Panel
+            </div>
+            <div class="nav-menu">
+                <button class="mobile-menu-toggle" id="mobileMenuToggle" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars" id="mobileMenuIcon"></i>
+                </button>
+                <a href="dashboard.html" class="nav-link"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <button onclick="handleLogout()" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <div class="admin-sidebar" id="adminSidebar">
+            <div class="admin-menu">
+                <button class="menu-item active" onclick="showAdminSection('announcement')">
+                    <i class="fas fa-bullhorn"></i> Announcement
+                </button>
+                <button class="menu-item" onclick="showAdminSection('users')">
+                    <i class="fas fa-users"></i> Kelola User
+                </button>
+                <button class="menu-item" onclick="showAdminSection('posts')">
+                    <i class="fas fa-comments"></i> Kelola Post
+                </button>
+                <button class="menu-item" onclick="showAdminSection('payments')">
+                    <i class="fas fa-credit-card"></i> Bukti Pembayaran
+                </button>
+                <button class="menu-item" onclick="showAdminSection('chat')">
+                    <i class="fas fa-comments"></i> Chat Admin
+                </button>
+                <button class="menu-item" onclick="showAdminSection('settings')">
+                    <i class="fas fa-cog"></i> Settings
+                </button>
+            </div>
+        </div>
+
+        <div class="admin-content">
+            <!-- Announcement Section -->
+            <div id="announcementSection" class="admin-section active">
+                <h2><i class="fas fa-bullhorn"></i> Kelola Announcement</h2>
+                <div class="admin-card">
+                    <form id="announcementForm" onsubmit="handleAnnouncementSubmit(event)">
+                        <div class="form-group">
+                            <label>Pesan Announcement</label>
+                            <textarea id="announcementText" rows="4" placeholder="Masukkan pesan announcement..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Warna Background</label>
+                            <input type="color" id="announcementColor" value="#ff6b6b">
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="announcementIsBanner">
+                                <span>Sebagai Banner (akan muncul di atas semua halaman)</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <small style="color: var(--text-secondary);">
+                                <i class="fas fa-info-circle"></i> 
+                                Jika tidak dicentang, pengumuman akan muncul di halaman Pengumuman dan bisa dikomentari serta di-like.
+                            </small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Publish Announcement</button>
+                        <button type="button" class="btn btn-secondary" onclick="removeAnnouncement()">Hapus Banner Announcement</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Users Section -->
+            <div id="usersSection" class="admin-section">
+                <h2><i class="fas fa-users"></i> Kelola User</h2>
+                <div class="admin-card">
+                    <div class="search-box">
+                        <input type="text" id="userSearch" placeholder="Cari user..." onkeyup="searchUsers()">
+                    </div>
+                    <div class="users-list" id="usersList"></div>
+                </div>
+            </div>
+
+            <!-- Posts Section -->
+            <div id="postsSection" class="admin-section">
+                <h2><i class="fas fa-comments"></i> Kelola Post</h2>
+                <div class="admin-card">
+                    <div class="posts-list" id="adminPostsList"></div>
+                </div>
+            </div>
+
+            <!-- Payments Section -->
+            <div id="paymentsSection" class="admin-section">
+                <h2><i class="fas fa-credit-card"></i> Bukti Pembayaran Topup</h2>
+                <div class="admin-card">
+                    <p style="color: var(--text-secondary); margin-bottom: 15px;">
+                        <i class="fas fa-info-circle"></i> 
+                        Daftar transaksi topup yang menunggu konfirmasi pembayaran
+                    </p>
+                    <div class="payments-list" id="paymentsList"></div>
+                </div>
+            </div>
+
+            <!-- Chat Section -->
+            <div id="chatSection" class="admin-section">
+                <h2><i class="fas fa-comments"></i> Chat Admin</h2>
+                <div class="admin-card">
+                    <div class="chat-tabs" style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid var(--border-color);">
+                        <button class="chat-tab active" onclick="showChatTab('queue')" id="queueTab">
+                            <i class="fas fa-clock"></i> Antrian <span id="queueCount" class="badge-count">0</span>
+                        </button>
+                        <button class="chat-tab" onclick="showChatTab('active')" id="activeTab">
+                            <i class="fas fa-comments"></i> Aktif <span id="activeCount" class="badge-count">0</span>
+                        </button>
+                    </div>
+                    <p style="color: var(--text-secondary); margin-bottom: 15px;">
+                        <i class="fas fa-info-circle"></i> 
+                        Terima chat dari antrian atau kelola chat aktif. Balas pesan user melalui Telegram bot.
+                    </p>
+                    <div class="chat-list" id="chatList"></div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settingsSection" class="admin-section">
+                <h2><i class="fas fa-cog"></i> Settings</h2>
+                <div class="admin-card">
+                    <div class="form-group">
+                        <label>Biaya Post idFess (Koin)</label>
+                        <input type="number" id="postCost" value="10" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Koin Gratis untuk User Baru</label>
+                        <input type="number" id="welcomeCoins" value="50" min="0">
+                    </div>
+                    <button onclick="saveSettings()" class="btn btn-primary">Simpan Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
+
